@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<!-- saved from url=(0067)blob:https://chat.deepseek.com/e49257d6-2d84-4efe-b5e0-18a89ae4e96c -->
+<html lang="fa" dir="rtl"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FRAME — Narrative Structure Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Estedad:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0e16;--panel:#141a27;--line:#293246;--text:#f2f1f7;--muted:#929bad;
+  --purple:#aa91fa;--orange:#f0a45c;--teal:#70c9c0;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;
+  background:
+    radial-gradient(ellipse at 12% 10%,#30204b55,transparent 35%),
+    radial-gradient(ellipse at 95% 60%,#56351e33,transparent 32%),
+    var(--bg);
+  color:var(--text);
+  font-family:"DM Sans",sans-serif;
+  font-size:14px;line-height:1.6;
+}
+header{height:72px;border-bottom:1px solid #ffffff12;display:flex;align-items:center;justify-content:space-between;padding:0 6vw}
+.brand{color:white;text-decoration:none;letter-spacing:2px;font-weight:700}
+.brand b{display:inline-grid;place-items:center;border:1px solid var(--purple);color:var(--purple);width:32px;height:32px;margin-right:8px}
+.brand small{font-size:9px;color:var(--muted)}
+button{cursor:pointer;background:transparent;color:var(--text);border:1px solid var(--line);padding:9px 14px;font:inherit;border-radius:8px;transition:border-color .2s,background .2s,color .2s}
+button:hover{border-color:var(--purple);color:white}
+main{width:min(1100px,90vw);margin:auto}
+.hero{padding:85px 0 55px;max-width:760px}
+.eyebrow{font-size:10px;letter-spacing:2px;color:var(--purple);font-weight:700}
+h1{font-size:clamp(48px,8vw,82px);line-height:1;letter-spacing:-3px;margin:22px 0}
+h1 em{font-family:Georgia,serif;color:var(--purple);font-weight:400}
+.hero>p,.panel>p{color:var(--muted);line-height:1.8;max-width:580px}
+.searchbox{position:relative;margin-top:30px;background:var(--panel);border:1px solid var(--line);padding:18px;max-width:650px;border-radius:14px}
+.searchbox label{font-size:10px;letter-spacing:1.5px}
+.searchbox #count{float:right;color:var(--muted);font-size:10px}
+.searchbox input{display:block;width:100%;margin-top:13px;background:#0c111c;border:1px solid #354057;color:white;padding:15px;outline:none;font:inherit;border-radius:9px}
+.searchbox input:focus{border-color:var(--purple)}
+#results{position:absolute;z-index:5;left:18px;right:18px;top:104px;max-height:280px;overflow:auto;background:#1a2131;border:1px solid var(--line);border-radius:10px}
+.result{display:flex;width:100%;justify-content:space-between;text-align:left;border:0;border-bottom:1px solid var(--line);padding:13px;border-radius:0}
+.result:hover{background:#293149}
+.result small{color:var(--muted)}
+#status{color:var(--muted);padding:12px 0;line-height:1.7}
+.filmhead{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid var(--line);padding:25px 0;gap:18px}
+h2{font-size:42px;margin:10px 0}
+#meta{color:var(--muted);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 30px}
+.stats>div,.panel,.metrics span{background:var(--panel);border:1px solid var(--line);padding:18px}
+.stats>div{border-radius:12px}
+.stats small{display:block;color:var(--muted);font-size:9px;letter-spacing:1px}
+.stats strong{display:block;font-size:30px;margin-top:8px;color:var(--purple)}
+nav{display:flex;gap:4px;overflow:auto;border-bottom:1px solid var(--line)}
+.tab{white-space:nowrap;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:13px 15px;border-radius:0}
+.tab.active{border-color:var(--purple);color:white}
+.panel{margin:25px 0;border-radius:16px;box-shadow:0 12px 40px #00000012}
+.panel h3{font-size:24px;font-weight:650;margin:0}
+.panel>p{margin:7px 0 0}
+.chart-frame{position:relative;margin-top:22px;padding:16px 14px 10px;border:1px solid #ffffff0c;border-radius:14px;background:linear-gradient(145deg,#111827cc,#0c111bcc);overflow:hidden}
+.chart-frame:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,#aa91fa0d,transparent 65%)}
+.chart-frame canvas{position:relative;display:block;width:100%;height:350px}
+.character-chart-scroll{max-height:490px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#46506a transparent}
+.character-chart-scroll canvas{height:var(--character-chart-height,260px)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:15px}
+.metrics span{border-radius:10px;font-size:12px;color:var(--muted);display:block;min-height:65px}
+.tablewrap{overflow:auto;margin-top:20px}
+table{width:100%;border-collapse:collapse;font-size:12px;text-align:left}
+td,th{padding:12px;border-bottom:1px solid var(--line)}
+th{font-size:10px;color:var(--muted)}
+.note{font-size:11px;color:var(--muted)}
+footer{display:flex;justify-content:space-between;color:#697489;font-size:10px;letter-spacing:1px;padding:35px 0}
+.explain-card{
+  margin:14px 0 18px;padding:14px 16px;border:1px solid #aa91fa2b;
+  border-right:3px solid var(--purple);border-radius:10px;
+  background:#aa91fa0a;color:#c5ccda;font-size:13px;line-height:1.9;
+}
+html[dir="ltr"] .explain-card{border-right:1px solid #aa91fa2b;border-left:3px solid var(--purple)}
+.chart-axes{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;color:#9da8bd;font-size:11px;line-height:1.8}
+.chart-axes span{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:7px;background:#ffffff08}
+.chart-axes b{color:#d8dced;font-weight:600}
+
+/* ---------- Persian / RTL typography ---------- */
+html[dir="rtl"] body{
+  font-family:Estedad,"Segoe UI",Tahoma,sans-serif;
+  font-size:15px;
+  line-height:1.95;
+}
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] h3,
+html[dir="rtl"] .eyebrow,
+html[dir="rtl"] .searchbox label,
+html[dir="rtl"] .stats small,
+html[dir="rtl"] footer,
+html[dir="rtl"] th,
+html[dir="rtl"] .note,
+html[dir="rtl"] .metrics span,
+html[dir="rtl"] .tab,
+html[dir="rtl"] .chart-axes,
+html[dir="rtl"] .explain-card{
+  letter-spacing:0;
+  word-spacing:0;
+}
+html[dir="rtl"] h1{
+  font-size:clamp(34px,5.6vw,58px);
+  line-height:1.45;
+  letter-spacing:0;
+  margin:20px 0 26px;
+}
+html[dir="rtl"] h1 em{
+  font-family:inherit;
+  font-style:normal;
+  font-weight:800;
+  color:var(--purple);
+  letter-spacing:0;
+}
+html[dir="rtl"] h2{font-size:34px;line-height:1.5}
+html[dir="rtl"] h3{font-size:22px;line-height:1.7}
+html[dir="rtl"] .eyebrow,
+html[dir="rtl"] .stats small,
+html[dir="rtl"] th{font-size:11px}
+html[dir="rtl"] .hero>p,
+html[dir="rtl"] .panel>p{font-size:14px;line-height:2.05}
+html[dir="rtl"] .tab{font-size:13px}
+html[dir="rtl"] .explain-card{font-size:13px;line-height:2}
+html[dir="rtl"] .note{font-size:12px;line-height:2}
+html[dir="rtl"] .metrics span{font-size:12px;line-height:1.9}
+html[dir="rtl"] .chart-axes{font-size:12px}
+html[dir="rtl"] table{text-align:right;font-size:13px}
+html[dir="rtl"] .result{text-align:right}
+html[dir="rtl"] .searchbox #count{float:left}
+html[dir="rtl"] .stats strong{font-size:28px}
+@media(max-width:700px){
+  .hero{padding:55px 0 35px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .filmhead{align-items:flex-start;flex-direction:column}
+  h2{font-size:32px}
+  .panel{padding:14px}
+  .chart-frame canvas{height:290px}
+  .chart-axes{font-size:11px}
+  footer{gap:15px;flex-direction:column}
+  html[dir="rtl"] h1{font-size:clamp(30px,9vw,44px)}
+  html[dir="rtl"] h2{font-size:26px}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="blob:https://chat.deepseek.com/e49257d6-2d84-4efe-b5e0-18a89ae4e96c#"><b>F</b> FRAME <small>/ NARRATIVE LAB</small></a>
+  <button id="lang">EN</button>
+</header>
+
+<main>
+<section class="hero">
+  <div class="eyebrow" data-en="A DATA-DRIVEN WAY TO EXPLORE CINEMA" data-fa="رویکردی داده‌محور برای کاوش سینما">رویکردی داده‌محور برای کاوش سینما</div>
+  <h1 data-en="Every film has&lt;br&gt;&lt;em&gt;a structure.&lt;/em&gt;" data-fa="هر فیلمی&lt;br&gt;&lt;em&gt;ساختاری دارد.&lt;/em&gt;">هر فیلمی<br><em>ساختاری دارد.</em></h1>
+  <p data-en="Explore how scenes, characters and dialogue are distributed across a film's timeline." data-fa="پراکندگی صحنه‌ها، شخصیت‌ها و دیالوگ‌ها را در طول زمان فیلم بررسی کن.">پراکندگی صحنه‌ها، شخصیت‌ها و دیالوگ‌ها را در طول زمان فیلم بررسی کن.</p>
+
+  <div class="searchbox">
+    <label data-en="SELECT A FILM" data-fa="انتخاب فیلم">انتخاب فیلم</label>
+    <span id="count">فهرست در دسترس نیست</span>
+    <input id="search" data-en-placeholder="Search by film title…" data-fa-placeholder="جست‌وجوی نام فیلم…" placeholder="جست‌وجوی نام فیلم…" autocomplete="off">
+    <div id="results" hidden=""></div>
+  </div>
+</section>
+
+<div id="status" data-skip="" data-en="Loading film catalogue…" data-fa="در حال بارگذاری فهرست فیلم‌ها…">Failed to execute 'fetch' on 'Window': Failed to parse URL from website_data/movies_index.json پوشه website_data را کنار فایل HTML نگه دار و سایت را با سرور محلی اجرا کن.</div>
+
+<section id="app" hidden="">
+  <div class="filmhead">
+    <div>
+      <div class="eyebrow" data-en="SELECTED FILM" data-fa="فیلم انتخاب‌شده">فیلم انتخاب‌شده</div>
+      <h2 id="title"></h2>
+      <p id="meta"></p>
+    </div>
+    <button id="change" data-en="CHANGE FILM" data-fa="تغییر فیلم">تغییر فیلم</button>
+  </div>
+
+  <div class="stats">
+    <div><small data-en="SCENES" data-fa="صحنه‌ها">صحنه‌ها</small><strong id="scenes">—</strong></div>
+    <div><small data-en="CHARACTERS" data-fa="شخصیت‌ها">شخصیت‌ها</small><strong id="characters">—</strong></div>
+    <div><small data-en="TIMED TEXT SEGMENTS" data-fa="بخش‌های متنی زمان‌دار">بخش‌های متنی زمان‌دار</small><strong id="subtitles">—</strong></div>
+    <div><small data-en="POSSIBLE SPEECH" data-fa="بخش‌های گفتاری احتمالی">بخش‌های گفتاری احتمالی</small><strong id="dialogues">—</strong></div>
+  </div>
+
+  <div class="explain-card" data-en="The source file contains timed text shown alongside the film. Some entries are spoken dialogue; others may describe sounds or music. The platform estimates which entries are likely to be speech, so these numbers are approximate." data-fa="فایل همراه فیلم، تکه‌های متنی را همراه با زمان نمایش آن‌ها ثبت می‌کند. بعضی از این متن‌ها گفت‌وگو هستند و بعضی ممکن است صدای محیط یا موسیقی را توصیف کنند. سامانه فقط تخمین می‌زند کدام بخش‌ها گفتاری‌اند؛ بنابراین این اعداد قطعی نیستند.">فایل همراه فیلم، تکه‌های متنی را همراه با زمان نمایش آن‌ها ثبت می‌کند. بعضی از این متن‌ها گفت‌وگو هستند و بعضی ممکن است صدای محیط یا موسیقی را توصیف کنند. سامانه فقط تخمین می‌زند کدام بخش‌ها گفتاری‌اند؛ بنابراین این اعداد قطعی نیستند.</div>
+
+  <nav>
+    <button class="tab active" data-tab="scene">01 · <span data-en="Scene structure" data-fa="ساختار صحنه‌ها">ساختار صحنه‌ها</span></button>
+    <button class="tab" data-tab="character">02 · <span data-en="Character timeline" data-fa="خط زمانی شخصیت‌ها">خط زمانی شخصیت‌ها</span></button>
+    <button class="tab" data-tab="dialogue">03 · <span data-en="Dialogue distribution" data-fa="توزیع دیالوگ">توزیع دیالوگ</span></button>
+    <button class="tab" data-tab="density">04 · <span data-en="Scene dialogue density" data-fa="تراکم گفت‌وگو در صحنه‌ها">تراکم گفت‌وگو در صحنه‌ها</span></button>
+  </nav>
+
+  <section class="panel" id="scene">
+    <h3 data-en="The rhythm of scenes" data-fa="ریتم صحنه‌ها">ریتم صحنه‌ها</h3>
+    <p data-en="See which scenes are brief and which take more time. This helps you observe changes in pacing across the film." data-fa="اینجا مدت هر صحنه را در کنار صحنه‌های دیگر می‌بینی. صحنه‌های کوتاه و بلند مشخص می‌شوند و می‌توانی تغییر ریتم فیلم را در طول زمان دنبال کنی.">اینجا مدت هر صحنه را در کنار صحنه‌های دیگر می‌بینی. صحنه‌های کوتاه و بلند مشخص می‌شوند و می‌توانی تغییر ریتم فیلم را در طول زمان دنبال کنی.</p>
+    <div class="chart-axes">
+      <span><b data-en="Horizontal:" data-fa="محور افقی:">محور افقی:</b> <i data-en="Scene number" data-fa="شماره صحنه">شماره صحنه</i></span>
+      <span><b data-en="Vertical:" data-fa="محور عمودی:">محور عمودی:</b> <i data-en="Scene length (minutes)" data-fa="مدت صحنه (دقیقه)">مدت صحنه (دقیقه)</i></span>
+    </div>
+    <div class="chart-frame"><canvas id="sceneChart"></canvas></div>
+    <div class="metrics">
+      <span id="average"></span>
+      <span id="median"></span>
+      <span id="longest"></span>
+      <span id="shortest"></span>
+    </div>
+  </section>
+
+  <section class="panel" id="character" hidden="">
+    <h3 data-en="Where characters appear" data-fa="پراکندگی حضور شخصیت‌ها">پراکندگی حضور شخصیت‌ها</h3>
+    <p data-en="Each bar shows how many scenes are linked to a character in the dataset. It does not measure how many minutes the actor is visible." data-fa="هر میله نشان می‌دهد نام یک شخصیت در چند صحنه از داده‌های فیلم ثبت شده است. این عدد مدت حضور بازیگر روی پرده را نشان نمی‌دهد؛ فقط تعداد صحنه‌های مرتبط با او را نشان می‌دهد.">هر میله نشان می‌دهد نام یک شخصیت در چند صحنه از داده‌های فیلم ثبت شده است. این عدد مدت حضور بازیگر روی پرده را نشان نمی‌دهد؛ فقط تعداد صحنه‌های مرتبط با او را نشان می‌دهد.</p>
+    <div class="chart-axes">
+      <span><b data-en="Bar length:" data-fa="طول میله:">طول میله:</b> <i data-en="Number of associated scenes" data-fa="تعداد صحنه‌های مرتبط">تعداد صحنه‌های مرتبط</i></span>
+      <span><b data-en="Rows:" data-fa="ردیف‌ها:">ردیف‌ها:</b> <i data-en="Characters" data-fa="شخصیت‌ها">شخصیت‌ها</i></span>
+    </div>
+    <div class="chart-frame character-chart-scroll"><canvas id="characterChart"></canvas></div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-en="CHARACTER" data-fa="شخصیت">شخصیت</th>
+            <th data-en="PERSON" data-fa="بازیگر / شخص">بازیگر / شخص</th>
+            <th data-en="SCENES" data-fa="تعداد صحنه‌ها">تعداد صحنه‌ها</th>
+            <th data-en="FIRST SCENE IN DATA" data-fa="اولین صحنه ثبت‌شده">اولین صحنه ثبت‌شده</th>
+          </tr>
+        </thead>
+        <tbody id="characterRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" id="dialogue" hidden="">
+    <h3 data-en="Dialogue across time" data-fa="توزیع گفتار در طول فیلم">توزیع گفتار در طول فیلم</h3>
+    <p data-en="The film is divided into five-minute blocks. The graph shows how many timed text segments were classified as likely speech in each block. Peaks indicate sections with more dialogue activity; low points indicate quieter sections." data-fa="زمان فیلم به بازه‌های پنج‌دقیقه‌ای تقسیم شده است. نمودار نشان می‌دهد در هر بازه چند بخش متنی به‌عنوان گفتار احتمالی تشخیص داده شده‌اند. قله‌های نمودار یعنی در آن قسمت گفت‌وگوی بیشتری ثبت شده و بخش‌های پایین‌تر یعنی گفت‌وگوی کمتری وجود داشته است.">زمان فیلم به بازه‌های پنج‌دقیقه‌ای تقسیم شده است. نمودار نشان می‌دهد در هر بازه چند بخش متنی به‌عنوان گفتار احتمالی تشخیص داده شده‌اند. قله‌های نمودار یعنی در آن قسمت گفت‌وگوی بیشتری ثبت شده و بخش‌های پایین‌تر یعنی گفت‌وگوی کمتری وجود داشته است.</p>
+    <div class="chart-axes">
+      <span><b data-en="Horizontal:" data-fa="محور افقی:">محور افقی:</b> <i data-en="Film time (minutes)" data-fa="زمان فیلم (دقیقه)">زمان فیلم (دقیقه)</i></span>
+      <span><b data-en="Vertical:" data-fa="محور عمودی:">محور عمودی:</b> <i data-en="Likely speech segments" data-fa="تعداد بخش‌های گفتاری احتمالی">تعداد بخش‌های گفتاری احتمالی</i></span>
+    </div>
+    <div class="chart-frame"><canvas id="dialogueChart"></canvas></div>
+    <p class="note" data-en="Speech is estimated automatically; sound and music descriptions may also appear in the source text." data-fa="تشخیص گفتار از توضیح صدا و موسیقی خودکار و تقریبی است؛ بنابراین این نمودار را باید یک برآورد دانست.">تشخیص گفتار از توضیح صدا و موسیقی خودکار و تقریبی است؛ بنابراین این نمودار را باید یک برآورد دانست.</p>
+  </section>
+
+  <section class="panel" id="density" hidden="">
+    <h3 data-en="Dialogue density by scene" data-fa="تراکم گفت‌وگو در هر صحنه">تراکم گفت‌وگو در هر صحنه</h3>
+    <p data-en="This compares scenes of different lengths by estimating the number of likely speech segments per minute. A higher bar means more speech-related text was recorded per minute in that scene. It is an estimate, not a direct measurement of speaking time." data-fa="چون صحنه‌ها مدت یکسانی ندارند، تعداد بخش‌های گفتاری احتمالی را نسبت به مدت هر صحنه می‌سنجیم. میله بلندتر یعنی در هر دقیقه از آن صحنه، متن گفتاری بیشتری ثبت شده است. این فقط یک تخمین است و زمان واقعی صحبت‌کردن را اندازه نمی‌گیرد.">چون صحنه‌ها مدت یکسانی ندارند، تعداد بخش‌های گفتاری احتمالی را نسبت به مدت هر صحنه می‌سنجیم. میله بلندتر یعنی در هر دقیقه از آن صحنه، متن گفتاری بیشتری ثبت شده است. این فقط یک تخمین است و زمان واقعی صحبت‌کردن را اندازه نمی‌گیرد.</p>
+    <div class="chart-axes">
+      <span><b data-en="Horizontal:" data-fa="محور افقی:">محور افقی:</b> <i data-en="Scene number" data-fa="شماره صحنه">شماره صحنه</i></span>
+      <span><b data-en="Vertical:" data-fa="محور عمودی:">محور عمودی:</b> <i data-en="Likely speech segments per minute" data-fa="بخش‌های گفتاری احتمالی در هر دقیقه">بخش‌های گفتاری احتمالی در هر دقیقه</i></span>
+    </div>
+    <div class="chart-frame"><canvas id="densityChart"></canvas></div>
+    <p class="note" data-en="This is an estimate: each timed text segment is not necessarily one complete spoken sentence." data-fa="این شاخص تقریبی است؛ هر بخش متنی لزوماً یک جمله کامل نیست و مدت واقعی صحبت‌کردن را نشان نمی‌دهد.">این شاخص تقریبی است؛ هر بخش متنی لزوماً یک جمله کامل نیست و مدت واقعی صحبت‌کردن را نشان نمی‌دهد.</p>
+  </section>
+</section>
+
+<footer>
+  FRAME / NARRATIVE LAB
+  <span data-en="Film data exploration" data-fa="کاوش داده‌های سینمایی">کاوش داده‌های سینمایی</span>
+</footer>
+</main>
+
+<script>
+/* Data files remain external: website_data/movies_index.json and website_data/chunks/*.json */
+const DATA_PATH = 'website_data/';
+
+let index = [];
+let cache = {};
+let movie = null;
+let fa = false;
+let view = null;
+
+const $ = id => document.getElementById(id);
+const tr = (en, faText) => fa ? faText : en;
+const locale = () => fa ? 'fa-IR' : 'en-US';
+
+function num(n, frac = 0){
+  n = Number(n);
+  if(!Number.isFinite(n)) n = 0;
+  return n.toLocaleString(locale(), { maximumFractionDigits: frac });
+}
+
+/* ============================ language ============================ */
+function applyLanguage(){
+  const html = document.documentElement;
+  html.lang = fa ? 'fa' : 'en';
+  html.dir  = fa ? 'rtl' : 'ltr';
+
+  document.querySelectorAll('[data-en]').forEach(el => {
+    if(el.hasAttribute('data-skip')) return;
+    const val = fa ? el.dataset.fa : el.dataset.en;
+    if(val != null) el.innerHTML = val;
+  });
+
+  const s = $('search');
+  s.placeholder = fa ? (s.dataset.faPlaceholder || '') : (s.dataset.enPlaceholder || '');
+  $('lang').textContent = fa ? 'EN' : 'فارسی';
+
+  if(index.length) $('count').textContent = num(index.length) + ' ' + tr('films', 'فیلم');
+  if(movie) render();
+}
+
+/* ============================ catalogue ============================ */
+async function init(){
+  try{
+    const r = await fetch(DATA_PATH + 'movies_index.json', { cache: 'no-store' });
+    if(!r.ok) throw new Error(tr('movies_index.json was not found.', 'فایل movies_index.json پیدا نشد.'));
+    const data = await r.json();
+    index = Array.isArray(data) ? data : (data.movies || data.items || []);
+    $('count').textContent = num(index.length) + ' ' + tr('films', 'فیلم');
+    $('status').textContent = '';
+  }catch(e){
+    $('count').textContent = tr('Catalogue unavailable', 'فهرست در دسترس نیست');
+    $('status').textContent = e.message + ' ' +
+      tr('Keep the website_data folder next to this HTML file and run a local server.',
+         'پوشه website_data را کنار فایل HTML نگه دار و سایت را با سرور محلی اجرا کن.');
+  }
+}
+
+$('search').addEventListener('input', () => {
+  const q = $('search').value.trim().toLowerCase();
+  const box = $('results');
+  box.innerHTML = '';
+  if(!q){ box.hidden = true; return; }
+
+  const hits = index
+    .filter(x => String(x.title || '').toLowerCase().includes(q) ||
+                 String(x.id || '').toLowerCase().includes(q))
+    .slice(0, 30);
+
+  if(!hits.length) box.textContent = tr('No matching films found.', 'فیلمی با این عنوان پیدا نشد.');
+
+  hits.forEach(x => {
+    const b = document.createElement('button');
+    b.className = 'result';
+    const a = document.createElement('span');
+    a.textContent = x.title || x.id;
+    const m = document.createElement('small');
+    m.textContent = [x.year, x.language].filter(Boolean).join(' · ');
+    b.append(a, m);
+    b.onclick = () => loadMovie(x);
+    box.append(b);
+  });
+  box.hidden = false;
+});
+
+async function loadMovie(item){
+  $('results').hidden = true;
+  $('status').textContent = tr('Loading film data…', 'در حال بارگذاری اطلاعات فیلم…');
+
+  try{
+    const chunkKey = item.chunk;
+    if(!chunkKey) throw new Error(tr('Missing chunk name in the catalogue.', 'نام فایل داده در فهرست مشخص نیست.'));
+
+    if(!cache[chunkKey]){
+      const r = await fetch(DATA_PATH + 'chunks/' + chunkKey, { cache: 'no-store' });
+      if(!r.ok) throw new Error(tr('Could not load ', 'بارگذاری فایل ناموفق بود: ') + chunkKey);
+      const j = await r.json();
+      cache[chunkKey] = Array.isArray(j) ? j : (j.movies || j.items || []);
+    }
+
+    const list = cache[chunkKey];
+    movie = list.find(x => String(x.id) === String(item.id));
+    if(!movie) throw new Error(tr('Film record not found in data chunk.', 'اطلاعات این فیلم در فایل داده پیدا نشد.'));
+
+    $('app').hidden = false;
+    $('status').textContent = '';
+
+    render();
+    requestAnimationFrame(() => $('app').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }catch(e){
+    $('status').textContent = e.message;
+  }
+}
+
+/* ============================ helpers ============================ */
+function sceneDuration(x){
+  if(!x) return 0;
+  const d = Number(x.duration);
+  if(Number.isFinite(d) && d > 0) return d;
+  const s = Number(x.start) || 0;
+  const e = Number(x.end)   || 0;
+  return Math.max(0, (e - s) / 1000);
+}
+
+function charScenes(x){
+  if(!x) return 0;
+  if(x.scene_count != null && Number.isFinite(Number(x.scene_count))) return Number(x.scene_count);
+  if(Array.isArray(x.scenes)) return x.scenes.length;
+  return 0;
+}
+
+function timelineCount(t){
+  if(!t) return 0;
+  for(const k of ['count','segments','entries','value','total']){
+    if(t[k] != null){
+      const v = Number(t[k]);
+      if(Number.isFinite(v)) return v;
+    }
+  }
+  for(const k of ['dialogues','items','lines','list']){
+    if(Array.isArray(t[k])) return t[k].length;
+  }
+  return 0;
+}
+
+function timelineMinute(t){
+  if(!t) return 0;
+  if(t.minute != null){
+    const m = Number(t.minute);
+    if(Number.isFinite(m)) return m;
+  }
+  const raw = t.time ?? t.start ?? t.seconds ?? t.at ?? t.timestamp;
+  if(raw != null){
+    const v = Number(raw);
+    if(Number.isFinite(v)){
+      // Heuristic: > 10000 suggests ms; > 100 suggests seconds; else minutes
+      if(v > 10000) return v / 60000;
+      if(v > 100)   return v / 60;
+      return v;
+    }
+  }
+  return 0;
+}
+
+function fmtTime(sec){
+  sec = Number(sec);
+  if(!Number.isFinite(sec) || sec < 0) sec = 0;
+  sec = Math.round(sec);
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return fa ? (num(m) + ' دقیقه و ' + num(s) + ' ثانیه') : (m + 'm ' + s + 's');
+}
+
+/* =========================================================
+   SCENE TIME-SCALE DETECTION
+   Scene start/end may be in ms OR seconds depending on the
+   dataset. Compare max timestamp to the total duration to
+   detect which one it is.
+   ========================================================= */
+function detectSceneTimeScale(scenes){
+  let maxEnd = 0, maxStart = 0, sumDur = 0;
+  scenes.forEach(x => {
+    const e = Number(x.end) || 0;
+    const s = Number(x.start) || 0;
+    if(e > maxEnd)   maxEnd   = e;
+    if(s > maxStart) maxStart = s;
+    const d = Number(x.duration) || 0;
+    if(d > 0) sumDur += d;
+  });
+  const ref = Math.max(maxEnd, maxStart);
+  if(sumDur <= 0 || ref <= 0) return 1000;      // default: ms
+  // If the largest timestamp is >100× the total duration, it must be ms
+  return ref > sumDur * 100 ? 1000 : 1;
+}
+
+function sceneStartSec(x, scale){
+  return (Number(x.start) || 0) / scale;
+}
+
+function sceneEndSec(x, scale){
+  const e = Number(x.end);
+  if(Number.isFinite(e) && e > 0) return e / scale;
+  const s = Number(x.start) || 0;
+  const d = Number(x.duration) || 0;
+  return s / scale + d;
+}
+
+/* =========================================================
+   STEP DETECTION (mode-based, robust to gaps)
+   ========================================================= */
+function detectStep(minutes){
+  if(minutes.length < 2) return 5;
+  const sorted = [...minutes].sort((a, b) => a - b);
+  const diffs = [];
+  for(let i = 1; i < sorted.length; i++){
+    const d = sorted[i] - sorted[i - 1];
+    if(d > 0) diffs.push(Math.round(d * 100) / 100);
+  }
+  if(!diffs.length) return 5;
+  const counts = {};
+  diffs.forEach(d => counts[d] = (counts[d] || 0) + 1);
+  let best = 5, bestCount = 0;
+  Object.keys(counts).forEach(k => {
+    if(counts[k] > bestCount){ best = Number(k); bestCount = counts[k]; }
+  });
+  return Number.isFinite(best) && best > 0 ? best : 5;
+}
+
+/* ============================ view model ============================ */
+function buildView(){
+  const m = movie || {};
+  const scenes   = Array.isArray(m.scenes) ? m.scenes : [];
+  const chars    = Array.isArray(m.characters) ? m.characters : [];
+  const sub      = (m.subtitle_analysis && typeof m.subtitle_analysis === 'object') ? m.subtitle_analysis : {};
+  const timeline = Array.isArray(sub.dialogue_timeline) ? sub.dialogue_timeline
+                 : Array.isArray(sub.dialogueTimeline) ? sub.dialogueTimeline
+                 : [];
+
+  $('title').textContent = m.title || m.id || '';
+  $('meta').textContent  = [m.year, m.language, m.country].filter(Boolean).join(' · ');
+  $('scenes').textContent      = num(scenes.length);
+  $('characters').textContent  = num(chars.length);
+  $('subtitles').textContent   = num(sub.total_entries || 0);
+  $('dialogues').textContent   = num(sub.possible_dialogues || 0);
+
+  /* ---- duration stats ---- */
+  const durs = scenes.map(sceneDuration).filter(n => Number.isFinite(n) && n >= 0).sort((a, b) => a - b);
+  const avg  = durs.length ? durs.reduce((a, b) => a + b, 0) / durs.length : 0;
+  const mid  = Math.floor(durs.length / 2);
+  const med  = !durs.length ? 0 : (durs.length % 2 ? durs[mid] : (durs[mid - 1] + durs[mid]) / 2);
+
+  let long = null, short = null;
+  scenes.forEach(x => {
+    const d = sceneDuration(x);
+    if(!long  || d > sceneDuration(long))  long  = x;
+    if(!short || d < sceneDuration(short)) short = x;
+  });
+
+  $('average').textContent = tr('Average scene duration: ', 'میانگین مدت هر صحنه: ') + fmtTime(avg);
+  $('median').textContent  = tr('Median scene duration: ',  'مدت میانه صحنه‌ها: ')   + fmtTime(med);
+  $('longest').textContent = tr('Longest scene: ', 'طولانی‌ترین صحنه: ') +
+    (long ? '#' + (long.scene != null ? long.scene : '?') + ' · ' + fmtTime(sceneDuration(long)) : '—');
+  $('shortest').textContent = tr('Shortest scene: ', 'کوتاه‌ترین صحنه: ') +
+    (short ? '#' + (short.scene != null ? short.scene : '?') + ' · ' + fmtTime(sceneDuration(short)) : '—');
+
+  /* ---- scene bars ---- */
+  const sceneBars = scenes.map((x, i) => ({
+    label: x.scene != null ? x.scene : (i + 1),
+    value: sceneDuration(x)
+  }));
+
+  /* ---- character bars + table ---- */
+  const sorted = [...chars].sort((a, b) => charScenes(b) - charScenes(a));
+  const charBars = sorted.map(x => ({
+    label: x.character || x.person || '—',
+    value: charScenes(x)
+  }));
+
+  const rows = $('characterRows');
+  rows.innerHTML = '';
+  sorted.forEach(x => {
+    const trEl = document.createElement('tr');
+    const cells = [
+      x.character || '—',
+      x.person || '—',
+      x.scene_count != null ? x.scene_count : charScenes(x),
+      x.first_appearance == null ? '—' : fmtTime(x.first_appearance)
+    ];
+    cells.forEach(v => {
+      const td = document.createElement('td');
+      td.textContent = v;
+      trEl.append(td);
+    });
+    rows.append(trEl);
+  });
+
+  /* =========================================================
+     DETECT SCENE TIME SCALE
+     ========================================================= */
+  const sceneScale = detectSceneTimeScale(scenes);
+
+  /* =========================================================
+     TIMELINE STEP DETECTION
+     ========================================================= */
+  const timelineMinutes = timeline.map(timelineMinute);
+  const timelineStepMinutes = detectStep(timelineMinutes);
+  const timelineBucketSeconds = timelineStepMinutes * 60;
+
+  /* =========================================================
+     DIALOGUE DISTRIBUTION (5-minute blocks)
+     ========================================================= */
+  let maxEndSeconds = 0;
+  scenes.forEach(x => {
+    const e = sceneEndSec(x, sceneScale);
+    if(e > maxEndSeconds) maxEndSeconds = e;
+  });
+
+  let maxTimelineMinute = 0;
+  timelineMinutes.forEach(m => { if(m > maxTimelineMinute) maxTimelineMinute = m; });
+  const timelineEndSeconds = (maxTimelineMinute + timelineStepMinutes) * 60;
+
+  const totalSeconds = Math.max(maxEndSeconds, timelineEndSeconds);
+  const maxMinutes   = totalSeconds / 60;
+
+  let dialogueBins = [];
+  if(timeline.length){
+    const binCount = Math.max(1, Math.ceil((maxMinutes || 5) / 5));
+    dialogueBins = Array.from({ length: binCount }, (_, i) => ({ label: i * 5, value: 0 }));
+    timeline.forEach(t => {
+      const mn = timelineMinute(t);
+      const i  = Math.floor(mn / 5);
+      if(dialogueBins[i]) dialogueBins[i].value += timelineCount(t);
+    });
+  }
+
+  /* =========================================================
+     DIALOGUE DENSITY PER SCENE
+     Proper interval overlap with fractional attribution.
+     ========================================================= */
+  const densityBars = scenes.map((x, i) => {
+    const a = sceneStartSec(x, sceneScale);
+    const b = sceneEndSec(x, sceneScale);
+    const minutes = b > a ? (b - a) / 60 : 0;
+
+    let count = 0;
+    if(minutes > 0){
+      timeline.forEach(t => {
+        const bs = timelineMinute(t) * 60;
+        const be = bs + timelineBucketSeconds;
+        const overlap = Math.max(0, Math.min(b, be) - Math.max(a, bs));
+        if(overlap > 0){
+          count += timelineCount(t) * (overlap / timelineBucketSeconds);
+        }
+      });
+    }
+
+    return {
+      label: x.scene != null ? x.scene : (i + 1),
+      value: minutes > 0 ? count / minutes : 0
+    };
+  });
+
+  view = { sceneBars, charBars, dialogueBins, densityBars };
+}
+
+/* ============================ canvas plumbing ============================ */
+function chartBase(cv){
+  let rect = cv.getBoundingClientRect();
+  let w = rect.width;
+  let h = rect.height;
+
+  if(w <= 0 && cv.parentElement){
+    const pr = cv.parentElement.getBoundingClientRect();
+    if(pr.width > 0) w = pr.width - 28;
+  }
+  if(h <= 0){
+    const cs = getComputedStyle(cv);
+    h = parseFloat(cs.height) || 330;
+  }
+  if(!(w > 1 && h > 1)) return null;
+
+  const dpr = window.devicePixelRatio || 1;
+  cv.width  = Math.max(1, Math.round(w * dpr));
+  cv.height = Math.max(1, Math.round(h * dpr));
+
+  const c = cv.getContext('2d');
+  if(!c) return null;
+
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, w, h);
+  return { c, w, h };
+}
+
+function roundedBar(c, x, y, w, h, r){
+  w = Math.max(0, w); h = Math.max(0, h);
+  if(w <= 0 || h <= 0) return;
+  const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+  c.beginPath();
+  c.moveTo(x + rr, y);
+  c.arcTo(x + w, y, x + w, y + h, rr);
+  c.arcTo(x + w, y + h, x, y + h, rr);
+  c.arcTo(x, y + h, x, y, rr);
+  c.arcTo(x, y, x + w, y, rr);
+  c.closePath();
+  c.fill();
+}
+
+function normalize(data){
+  return (Array.isArray(data) ? data : []).map(d => {
+    const v = Number(d && d.value);
+    return {
+      label: (d && d.label != null) ? String(d.label) : '',
+      value: Number.isFinite(v) ? v : 0
+    };
+  });
+}
+
+function emptyMessage(c, w, h, font, msg){
+  c.fillStyle = '#929bad';
+  c.font = '13px ' + font;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText(msg || tr('No data available', 'داده‌ای برای نمایش وجود ندارد'), w / 2, h / 2);
+  c.textBaseline = 'alphabetic';
+}
+
+/* ============================ bar chart ============================ */
+function bar(id, data, color, horizontal){
+  const cv = $(id);
+  if(!cv) return false;
+  const base = chartBase(cv);
+  if(!base) return false;
+
+  const { c, w, h } = base;
+  const font = fa ? 'Estedad, Tahoma, sans-serif' : '"DM Sans", sans-serif';
+  const items = normalize(data);
+
+  if(!items.length || items.every(i => i.value === 0)){
+    emptyMessage(c, w, h, font);
+    return true;
+  }
+
+  if(horizontal){
+    const labelW   = Math.min(Math.max(120, w * 0.38), 260);
+    const plotLeft = fa ? 20 : labelW + 14;
+    const plotRight= fa ? w - labelW - 14 : w - 20;
+    const plotW    = Math.max(40, plotRight - plotLeft);
+    const rowH     = Math.max(30, (h - 16) / items.length);
+    const max      = Math.max(1, ...items.map(i => i.value));
+
+    items.forEach((it, i) => {
+      const y  = 12 + i * rowH;
+      const bh = Math.min(18, rowH * 0.5);
+      const bw = plotW * (it.value / max);
+      const by = y + (rowH - bh) / 2;
+
+      c.fillStyle = '#ffffff0b';
+      roundedBar(c, plotLeft, by, plotW, bh, 7);
+
+      const g = c.createLinearGradient(plotLeft, 0, plotLeft + plotW, 0);
+      g.addColorStop(0, color);
+      g.addColorStop(1, '#b4a5ff');
+      c.fillStyle = g;
+      roundedBar(c, fa ? plotRight - Math.max(2, bw) : plotLeft, by, Math.max(2, bw), bh, 7);
+
+      c.font = '11px ' + font;
+      c.fillStyle = '#d5dbea';
+      c.textAlign = fa ? 'right' : 'left';
+      let label = it.label;
+      const maxLabelW = labelW - 16;
+      while(label.length > 4 && c.measureText(label).width > maxLabelW) label = label.slice(0, -2) + '…';
+      c.fillText(label, fa ? w - 12 : 12, y + rowH * 0.62);
+
+      c.font = '11px ' + font;
+      c.fillStyle = '#aab4c8';
+      c.textAlign = fa ? 'left' : 'right';
+      c.fillText(num(it.value), fa ? plotLeft - 8 : plotRight + 8, y + rowH * 0.62);
+
+      if(i < items.length - 1){
+        c.strokeStyle = '#ffffff0a';
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(8, y + rowH);
+        c.lineTo(w - 8, y + rowH);
+        c.stroke();
+      }
+    });
+    return true;
+  }
+
+  const p = { l: 50, r: 18, t: 22, b: 40 };
+  const cw = Math.max(1, w - p.l - p.r);
+  const ch = Math.max(1, h - p.t - p.b);
+  const max = Math.max(1, ...items.map(i => i.value)) * 1.12;
+
+  c.font = '10px ' + font;
+  for(let i = 0; i <= 4; i++){
+    const v = max * i / 4;
+    const y = p.t + ch - ch * i / 4;
+    c.strokeStyle = (i === 0) ? '#69748b66' : '#ffffff12';
+    c.lineWidth = 1;
+    c.beginPath(); c.moveTo(p.l, y); c.lineTo(w - p.r, y); c.stroke();
+    c.fillStyle = '#9aa5ba';
+    c.textAlign = 'right';
+    c.fillText(num(v), p.l - 8, y + 3);
+  }
+
+  const step  = cw / items.length;
+  const bw    = Math.max(1.5, Math.min(28, step * 0.78));
+  const every = Math.max(1, Math.ceil(items.length / 12));
+
+  items.forEach((it, i) => {
+    const bh = Math.max(0, (it.value / max) * ch);
+    const x  = p.l + i * step + (step - bw) / 2;
+    const y  = p.t + ch - bh;
+
+    const g = c.createLinearGradient(0, y, 0, p.t + ch);
+    g.addColorStop(0, color);
+    g.addColorStop(1, color + '55');
+    c.fillStyle = g;
+    if(bh > 0.5) roundedBar(c, x, y, bw, bh, Math.min(5, bw / 2));
+
+    if(items.length <= 14 || i % every === 0 || i === items.length - 1){
+      c.fillStyle = '#9aa5ba';
+      c.font = '10px ' + font;
+      c.textAlign = 'center';
+      let label = it.label;
+      if(label.length > 7) label = label.slice(0, 6) + '…';
+      c.fillText(label, x + bw / 2, h - 14);
+    }
+  });
+
+  return true;
+}
+
+/* ============================ line chart ============================ */
+function lineChart(id, data, color){
+  const cv = $(id);
+  if(!cv) return false;
+  const base = chartBase(cv);
+  if(!base) return false;
+
+  const { c, w, h } = base;
+  const font = fa ? 'Estedad, Tahoma, sans-serif' : '"DM Sans", sans-serif';
+  const items = normalize(data);
+
+  if(!items.length || items.every(i => i.value === 0)){
+    emptyMessage(c, w, h, font, tr('No timeline data', 'داده زمانی برای نمایش وجود ندارد'));
+    return true;
+  }
+
+  const p = { l: 50, r: 18, t: 22, b: 42 };
+  const cw = Math.max(1, w - p.l - p.r);
+  const ch = Math.max(1, h - p.t - p.b);
+  const max = Math.max(1, ...items.map(i => i.value)) * 1.15;
+
+  c.font = '10px ' + font;
+  for(let i = 0; i <= 4; i++){
+    const v = max * i / 4;
+    const y = p.t + ch - ch * i / 4;
+    c.strokeStyle = (i === 0) ? '#69748b66' : '#ffffff12';
+    c.lineWidth = 1;
+    c.beginPath(); c.moveTo(p.l, y); c.lineTo(w - p.r, y); c.stroke();
+    c.fillStyle = '#9aa5ba';
+    c.textAlign = 'right';
+    c.fillText(num(v), p.l - 8, y + 3);
+  }
+
+  const pts = items.map((d, i) => ({
+    x: p.l + (items.length === 1 ? cw / 2 : i * cw / (items.length - 1)),
+    y: p.t + ch - (d.value / max) * ch,
+    label: d.label,
+    value: d.value
+  }));
+
+  if(pts.length > 1){
+    const area = c.createLinearGradient(0, p.t, 0, p.t + ch);
+    area.addColorStop(0, color + '55');
+    area.addColorStop(1, color + '00');
+    c.beginPath();
+    c.moveTo(pts[0].x, p.t + ch);
+    pts.forEach(pt => c.lineTo(pt.x, pt.y));
+    c.lineTo(pts[pts.length - 1].x, p.t + ch);
+    c.closePath();
+    c.fillStyle = area;
+    c.fill();
+  }
+
+  c.beginPath();
+  pts.forEach((pt, i) => i ? c.lineTo(pt.x, pt.y) : c.moveTo(pt.x, pt.y));
+  c.strokeStyle = color;
+  c.lineWidth = 2.7;
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
+  c.stroke();
+
+  const every = Math.max(1, Math.ceil(items.length / 9));
+  pts.forEach((pt, i) => {
+    c.beginPath();
+    c.arc(pt.x, pt.y, items.length <= 15 ? 3.5 : 2.4, 0, Math.PI * 2);
+    c.fillStyle = color;
+    c.fill();
+
+    if(items.length <= 15 || i % every === 0 || i === pts.length - 1){
+      c.fillStyle = '#9aa5ba';
+      c.font = '10px ' + font;
+      c.textAlign = 'center';
+      c.fillText(num(pt.label), pt.x, h - 16);
+    }
+  });
+
+  return true;
+}
+
+/* ============================ chart orchestration ============================ */
+function applyCharacterHeight(){
+  const cv = $('characterChart');
+  if(!cv || !view) return;
+  const n = view.charBars.length;
+  cv.style.height = Math.max(180, n * 39 + 24) + 'px';
+}
+
+const CHART_DEFS = [
+  { panel: 'scene',     run: () => bar('sceneChart', view.sceneBars, '#aa91fa') },
+  { panel: 'character', run: () => { applyCharacterHeight(); return bar('characterChart', view.charBars, '#70c9c0', true); } },
+  { panel: 'dialogue',  run: () => lineChart('dialogueChart', view.dialogueBins, '#aa91fa') },
+  { panel: 'density',   run: () => bar('densityChart', view.densityBars, '#f0a45c') }
+];
+
+function drawCharts(){
+  if(!view) return true;
+  let ok = true;
+  CHART_DEFS.forEach(def => {
+    const panel = $(def.panel);
+    if(!panel || panel.hidden) return;
+    if(def.run() === false) ok = false;
+  });
+  return ok;
+}
+
+let retryFrames = 0;
+function scheduleChartRetry(){
+  retryFrames = 0;
+  const tick = () => {
+    if(!movie) return;
+    if(drawCharts() || retryFrames++ > 90) return;
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+function render(){
+  if(!movie) return;
+  buildView();
+  drawCharts();
+  scheduleChartRetry();
+}
+
+/* ============================ tabs / events ============================ */
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === btn));
+    ['scene', 'character', 'dialogue', 'density'].forEach(id => {
+      $(id).hidden = (id !== btn.dataset.tab);
+    });
+    if(movie){
+      requestAnimationFrame(() => requestAnimationFrame(() => drawCharts()));
+    }
+  });
+});
+
+$('change').onclick = () => {
+  $('search').focus();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+$('lang').onclick = () => {
+  fa = !fa;
+  applyLanguage();
+};
+
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  if(!movie) return;
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => drawCharts(), 120);
+});
+
+if(window.ResizeObserver){
+  const ro = new ResizeObserver(() => {
+    if(!movie) return;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => drawCharts(), 100);
+  });
+  ro.observe(document.querySelector('main'));
+}
+
+/* ============================ boot ============================ */
+applyLanguage();
+init();
+</script>
+<style>body{margin:0}</style><script>window.parent.postMessage({previewContentReady:true},"*")</script>
+</body></html>
